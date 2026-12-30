@@ -46,7 +46,7 @@ header h1{font-size:24px;flex:1}
 .subs{display:grid;grid-template-columns:28px minmax(0,1fr);gap:5px 6px;align-items:baseline;border-top:1px solid var(--field);padding-top:9px}
 .card p{font-size:16px;line-height:1.2}.card p span,.card p em{display:block}
 .tight h2{font-size:23px}.tight .lead em{font-size:14px;margin-top:2px}.tight p{font-size:14.5px;line-height:1.15}.tight em{font-size:12.5px;line-height:1.15}.tight .subs{gap:3px 6px;padding-top:7px}.card.tight{padding-block:9px}
-.mini .subs em,.mini .lead em{display:none}.mini h2{font-size:20px}.mini .lead div{margin-top:4px}
+.mini .subs em,.mini .lead em{display:none}.mini h2{font-size:18px}.mini .lead div{margin-top:2px}.mini .lead{padding-bottom:3px}.mini p{font-size:14px;line-height:1.1}.mini .subs{gap:2px 6px;padding-top:4px}.card.mini{padding-block:6px}
 .fly{position:fixed;z-index:9;margin:0;pointer-events:none}
 </style>
 <section id="card" class="card" aria-live="polite"></section>
@@ -166,13 +166,16 @@ textarea{width:100%;background:var(--paper);padding:10px 14px;height:92px;resize
 main{padding:6px 16px 8px;gap:8px}
 header{min-height:44px}
 [data-v=play]{display:grid;grid-template-columns:minmax(0,1fr) min(52%,100dvh + 56px);grid-template-rows:44px minmax(0,1fr) auto;column-gap:18px;height:100dvh;min-height:300px}
-[data-v=play] header{grid-area:1/1}[data-v=play] header h1{visibility:hidden}
+[data-v=play] header{grid-area:1/1}[data-v=play] header h1{visibility:hidden;font-size:0}
 [data-v=play] #stage{grid-area:1/2/4/3}
 [data-v=play] #wheel{width:min(100cqw - 44px,100cqh)}
 [data-v=play] #card{grid-area:2/1;height:auto}
 [data-v=play] #play{display:contents}
 [data-v=play] #hint{grid-area:1/1;margin:0 124px 0 44px;align-self:center;white-space:normal;font-size:13.5px;line-height:1.15;min-height:0;text-wrap:balance;pointer-events:none}
 [data-v=play] #people,[data-v=play] #solo{grid-area:3/1}
+/* mit Vollbild-Knopf ist oben kein Platz mehr: Hinweis über die Namen */
+[data-v=play]:has(#full:not([hidden])){grid-template-rows:44px minmax(0,1fr) auto auto;row-gap:6px}
+[data-v=play]:has(#full:not([hidden])) #stage{grid-row:1/5}[data-v=play]:has(#full:not([hidden])) #hint{grid-area:3/1;margin:0}[data-v=play]:has(#full:not([hidden])) :is(#people,#solo){grid-row:4}
 #people:not(.three){grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none}
 #people button,#solo button{min-height:48px}#people.three{gap:6px}#people.three button{flex-direction:row;justify-content:space-between;min-height:44px;padding:0 8px}
 #solo{gap:4px 8px}
