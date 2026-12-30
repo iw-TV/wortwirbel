@@ -60,6 +60,6 @@ Tobias Vatheuer, Munich: [LinkedIn](https://de.linkedin.com/in/tobias-vatheuer-a
 
 ## License
 
-Code and cards: MIT, see [LICENSE](LICENSE). Font Familjen Grotesk: [SIL Open Font License 1.1](licenses/familjen-grotesk-OFL.txt). Icons by Lucide: [ISC and MIT](licenses/lucide-ISC-MIT.txt).
+Code and cards: MIT, see [LICENSE](LICENSE). Fonts and other parts by third parties keep their own licences, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Vibe coded with Claude Opus 5.6.
