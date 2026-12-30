@@ -2,6 +2,14 @@
 
 All notable changes to Wortwirbel. Newest version first.
 
+## 1.1.1 (30 December 2026)
+
+### Fixed
+
+- Switching the language no longer cuts off or overlaps the text on the card. The words change in place.
+- The phone keyboard no longer covers the name field or your own cards.
+- The result page and the sheets stay steady when the language changes, and "Done" stays in view while scrolling.
+
 ## 1.1.0 (30 December 2026)
 
 ### Changed

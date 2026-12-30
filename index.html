@@ -91,10 +91,11 @@ select{margin-left:auto;height:46px;padding:0 24px 0 8px;text-align:right;text-a
 .list>*+*{border-top:1px solid var(--field)}.list>[hidden]+*{border-top:1px solid var(--field)}
 .list button b{margin-left:auto;font-weight:500;color:var(--soft);display:flex;align-items:center;gap:6px;overflow:hidden}.list button>span{flex:none}.list b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #setup .list label{font-size:16px;color:inherit;margin:0;white-space:nowrap}
-.sheet{position:fixed;inset:auto 0 0;width:100%;max-width:560px;max-height:88dvh;margin:0 auto;border:0;padding:10px 16px max(18px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);overflow:auto}
+.sheet{position:fixed;inset:auto 0 var(--kb,0px);width:100%;max-width:560px;max-height:min(88dvh,var(--vis,88dvh));margin:0 auto;border:0;padding:10px 16px max(18px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);overflow:auto}
 .sheet::backdrop{background:#0b1510a6}.sheet[open]{animation:up .26s cubic-bezier(.3,.7,.2,1)}@keyframes up{from{transform:translateY(100%)}}
-.sheet .top{display:flex;align-items:center;justify-content:space-between;min-height:52px}.sheet h2{font-size:22px}.done{color:var(--act);font-weight:700;padding-right:4px}
+.sheet h2:focus{outline:none}.sheet .top{position:sticky;top:-10px;z-index:1;background:var(--bg);display:flex;align-items:center;justify-content:space-between;min-height:52px}.sheet h2{font-size:22px}.done{color:var(--act);font-weight:700;padding-right:4px}
 #legaltext h3{font-size:17px;margin:14px 0 2px}#legaltext h3:first-child{margin-top:0}#legaltext p{font-size:15.5px;line-height:1.45}#legaltext a{display:flex;align-items:center;min-height:44px;width:fit-content;color:var(--act);font-weight:700;text-underline-offset:3px}
+main.typing{padding-bottom:calc(var(--kb,0px) + 14px)}.typing #start{position:static;box-shadow:none}#own{scroll-margin-bottom:18px}
 #legal{align-self:center;font-size:14px;min-height:44px;margin:0 0 -10px}
 @media(max-height:680px){[data-v=start] #stage{height:74px}#setup{gap:9px}}
 #packs .ic{width:22px;color:var(--act)}#packs .ic:last-child{margin-left:auto;visibility:hidden}#packs [aria-checked=true]{font-weight:700}#packs [aria-checked=true] .ic:last-child{visibility:visible}
@@ -114,8 +115,8 @@ textarea{width:100%;background:var(--paper);padding:10px 14px;height:92px;resize
 <button class="go" id="start"></button>
 <button class="plain" id="legal" data-i="legal" aria-haspopup="dialog"></button>
 </section>
-<dialog id="info" class="sheet" aria-labelledby="infot"><div class="top"><h2 id="infot" data-i="legal"></h2><button class="plain done" data-i="done"></button></div><div id="legaltext"></div></dialog>
-<dialog id="sheet" class="sheet" aria-labelledby="sheett"><div class="top"><h2 id="sheett" data-i="topics"></h2><button class="plain done" data-i="done"></button></div>
+<dialog id="info" class="sheet" aria-labelledby="infot"><div class="top"><h2 id="infot" tabindex="-1" autofocus data-i="legal"></h2><button class="plain done" data-i="done"></button></div><div id="legaltext"></div></dialog>
+<dialog id="sheet" class="sheet" aria-labelledby="sheett"><div class="top"><h2 id="sheett" tabindex="-1" autofocus data-i="topics"></h2><button class="plain done" data-i="done"></button></div>
 <div class="list" id="packs"></div>
 <div id="ownbox"><label for="own" data-i="own"></label><textarea id="own"></textarea></div></dialog>
 
@@ -144,7 +145,7 @@ textarea{width:100%;background:var(--paper);padding:10px 14px;height:92px;resize
 <style>
 #end{display:none;flex-direction:column;gap:14px;flex:1;justify-content:center;max-width:520px;width:100%;margin:auto}
 [data-v=end] #end{display:flex}
-#end h2{font-size:40px;overflow-wrap:anywhere}
+#end h2{min-height:2.16em;display:flex;align-items:flex-end;font-size:40px;overflow-wrap:anywhere}
 #rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #rank li{display:grid;grid-template-columns:1fr auto;padding:12px 16px;position:relative;border-radius:12px;background:var(--field);overflow:hidden}
 #rank i{position:absolute;inset:0 auto 0 0;background:var(--paper)}#rank span,#rank b{position:relative}
@@ -446,7 +447,7 @@ const root=document.documentElement,isFull=()=>document.fullscreenElement||docum
 const full=()=>{const on=!!isFull();$('full').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);icon($('full'),T(on?'fulloff':'fullon'),on?'min':'max')};
 const toggleFull=async()=>{try{if(isFull())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await(root.requestFullscreen||root.webkitRequestFullscreen).call(root)}catch{$('full').hidden=true}};
 function names(){
-  $('names').innerHTML=S.names.map((n,i)=>`<div><input id="n${i}" maxlength="14" autocomplete="off" aria-label="Name ${i+1}" value="${esc(n)}">${S.names.length>2?`<button data-x="${i}" aria-label="${esc(n)} ${T('remove')}">×</button>`:''}</div>`).join('')+(S.names.length<6?`<button id="add">${svg('plus')}${T('person')}</button>`:'');
+  $('names').innerHTML=S.names.map((n,i)=>`<div><input id="n${i}" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Name ${i+1}" value="${esc(n)}">${S.names.length>2?`<button data-x="${i}" aria-label="${esc(n)} ${T('remove')}">×</button>`:''}</div>`).join('')+(S.names.length<6?`<button id="add">${svg('plus')}${T('person')}</button>`:'');
 }
 function setup(){
   const so=S.mode==='solo';
@@ -494,7 +495,7 @@ function end(){
   $('rank').innerHTML=S.names.map((n,i)=>[n,S.pts[i]]).sort((a,b)=>b[1]-a[1]).map(([n,p])=>`<li><i style="width:${m?p/m*100:0}%"></i><span>${esc(n)}</span><b>${p}</b></li>`).join('');
 }
 
-// Sprache: Menü oben rechts. Auf der Karte tauschen die Zeilen die Plätze
+// Sprache: Menü oben rechts. Die Texte wechseln an Ort und Stelle, ohne Bewegung
 const hold2=()=>{if(S.mode==='solo'&&S.v==='play'&&phase==='open')run()};
 function menu(open){const was=$('menu').classList.contains('open');if(open===was)return;$('menu').classList.toggle('open',open);$('langbtn').setAttribute('aria-expanded',open);if(open)halt();else hold2()}
 const items=()=>[...$('menu').children];
@@ -505,15 +506,30 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menu').classList.contains
 $('menu').onclick=e=>{const l=e.target.closest('[data-l]')?.dataset.l;if(l==null)return;const kb=e.detail===0;menu(false);if(kb)$('langbtn').focus();if(l===S.lang)return;
   S.names=S.names.map(n=>n.replace(/^(Spieler|Joueur|Player)(?= \d$)/,TX.player[+l]));
   if(S.v!=='play'){S.lang=l;view();return}
-  const lines=()=>[...$('card').querySelectorAll('[data-t]')],old={};for(const c of lines())old[c.lang]=[c.getBoundingClientRect(),parseFloat(getComputedStyle(c).fontSize)];
-  S.lang=l;view();if(calm.matches)return;
-  for(const c of lines()){const o=old[c.lang],n=c.getBoundingClientRect();if(!o)continue;const k=o[1]/parseFloat(getComputedStyle(c).fontSize);c.animate([{transform:`translate(${o[0].left+o[0].width/2-n.left-n.width/2}px,${o[0].top+o[0].height/2-n.top-n.height/2}px) scale(${k})`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.1,.5,1)'})}};
+  S.lang=l;view()};
+
+// ---------- Handy-Tastatur: Das Feld, in das man tippt, bleibt im sichtbaren Teil ----------
+const vv=window.visualViewport,coarse=matchMedia('(pointer:coarse)');
+let tall=innerHeight,typing=null;
+function reveal(){
+  if(!typing)return;
+  let top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight;
+  if(coarse.matches&&h>tall-120)h=tall*.5; // Tastatur wird nicht gemeldet (eingebettete Seite): untere Hälfte freihalten
+  root.style.setProperty('--kb',Math.max(0,innerHeight-top-h)+'px');root.style.setProperty('--vis',h-12+'px');app.classList.add('typing');
+  if(typing.closest('dialog')){typing.scrollIntoView({block:'nearest'});return}
+  const b=typing.getBoundingClientRect();
+  if(b.top<top+12||b.bottom>top+h-70)scrollBy(0,b.top-top-h*.3);
+}
+addEventListener('focusin',e=>{if(!e.target.matches('input,textarea')||!coarse.matches)return;if(!typing)tall=innerHeight;typing=e.target;setTimeout(reveal,350)});
+addEventListener('focusout',()=>setTimeout(()=>{if(document.activeElement?.matches('input,textarea'))return;if(!typing)return;typing=null;app.classList.remove('typing');root.style.removeProperty('--kb');root.style.removeProperty('--vis');scrollTo(0,0)},60));
+vv?.addEventListener('resize',reveal);
 
 // ---------- Bedienung ----------
 $('mode').onclick=e=>{const m=e.target.dataset.m;if(m){S.mode=m;setup();save()}};
 $('names').oninput=e=>{S.names[+e.target.id.slice(1)]=e.target.value;save()};
 $('names').onfocusin=e=>{if(/^(Spieler|Joueur|Player) \d$/.test(e.target.value||''))e.target.select()};
 $('names').addEventListener('focusin',$('names').onfocusin);
+$('names').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()};
 $('names').onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.names.splice(+x,1);names();save()}
   if(e.target.closest('#add')){const w=T('player')+' ';let k=1;while(S.names.includes(w+k))k++;S.names.push(w+k);names();save();$('n'+(S.names.length-1)).focus()}};
 for(const k of['goal','time'])$(k).onchange=e=>{S[k]=e.target.value;setup();save()};
