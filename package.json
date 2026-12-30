@@ -1,0 +1,17 @@
+{
+  "name": "wortwirbel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fast word game with a letter wheel you spin by scribbling",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
