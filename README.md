@@ -20,7 +20,7 @@ Playing alone? Then the clock runs only while you think.
 
 - 117 cards in five topics: general, travel, culture, sports and funny. You can add your own cards.
 - German, French and English. The language you choose is large on the card, the other two are below, with pronunciation (IPA).
-- **No random number behind the letter.** The length, curves and speed of your scribble add up to the degrees the wheel turns. The sum is shown while it spins.
+- **Fair, and simple enough to count along.** Your scribble gives a number (the longer, the higher), the device adds a surprise number, and the wheel moves on by the sum: "Your scribble 23 + surprise 41 = 64 fields". The surprise comes from the browser's secure random generator, so every letter is equally likely and nobody can learn how to draw a certain one.
 - For phone and desktop, light and dark, with mouse, finger or keyboard (hold the space bar, then let go).
 
 ## Play it like an app, also offline

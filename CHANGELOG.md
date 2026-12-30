@@ -2,6 +2,13 @@
 
 All notable changes to Wortwirbel. Newest version first.
 
+## 1.1.0 (30 December 2026)
+
+### Changed
+
+- The wheel is now fair: your scribble plus a surprise number from the device decide how many fields it moves. Before, the same scribble always gave the same turn, so practice could help.
+- The sum on the screen is short enough to count along.
+
 ## 1.0.0 (30 December 2026)
 
 First public version.

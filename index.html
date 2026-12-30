@@ -301,7 +301,7 @@ start:['Spiel starten','Commencer','Start game'],pick:['Erst ein Thema wählen',
 card:['Karte','carte','card'],cards:['Karten','cartes','cards'],rec:['Dein Rekord','Ton record','Your best'],norec:['Noch kein Rekord für diese Zeit','Pas encore de record pour ce temps','No record for this time yet'],newrec:['Neuer Rekord für diese Zeit','Nouveau record pour ce temps','New record for this time'],
 scribble:['Kritzeln','Gribouille','Scribble'],read:['Karte vorlesen, dann in die Mitte kritzeln','Lis la carte, puis gribouille au centre','Read the card, then scribble in the middle'],waits:['In die Mitte kritzeln, die Uhr wartet','Gribouille au centre, le chrono attend','Scribble in the middle, the clock waits'],longer:['Etwas länger kritzeln, dann loslassen','Gribouille un peu plus, puis relâche','Scribble a bit longer, then let go'],
 who:['Wer war am schnellsten?','Qui a été le plus rapide ?','Who was fastest?'],found:['Wort gefunden?','Un mot trouvé ?','Found a word?'],
-len:['Länge','Longueur','Length'],bend:['Kurven','Courbes','Curves'],speed:['Tempo','Vitesse','Speed'],key:['Taste','Touche','Key'],letter:['Buchstabe','Lettre','Letter'],
+stroke:['Dein Strich','Ton trait','Your scribble'],key:['Deine Taste','Ta touche','Your key'],surprise:['Überraschung','surprise','surprise'],fields:['Felder','cases','fields'],letter:['Buchstabe','Lettre','Letter'],
 pass:['Passe','Je passe','Pass'],have:['Hab eins','J’en ai un','Got one'],undo:['Rückgängig','Annuler','Undo'],other:['Andere Karte','Autre carte','Other card'],again:['Neuer Buchstabe','Autre lettre','New letter'],
 left:['Noch','Il reste','Left:'],nobody:['Noch keine Karte vergeben','Aucune carte gagnée','No cards won yet'],tie:['Gleichstand','Égalité','It’s a tie'],wins:['gewinnt','gagne','wins'],leads:['liegt vorn','est en tête','is ahead'],fastest:['Schnellste Antwort','Réponse la plus rapide','Fastest answer'],
 round:['Neue Runde','Nouvelle partie','New round'],cont:['Weiterspielen','Continuer','Keep playing'],home:['Zum Start','Accueil','Back to start'],
@@ -349,15 +349,17 @@ function mid(){
   m.textContent=big?(phase==='open'?S.letter:L[top_()]):S.v==='start'?'':T('scribble');
   m.hidden=false;m.tabIndex=S.v==='play'&&phase==='ready'?0:-1;m.style.pointerEvents=S.v==='start'?'none':'';
 }
-// Die Kritzelei bestimmt die Drehstrecke. Kein Zufallsgenerator: gleicher Strich, gleiche Strecke.
-//   Länge: 2 Grad je Einheit (Rad = 400 Einheiten breit), Kurven: 1 Grad je 3 Grad Richtungswechsel, Tempo: 1 Grad je 4 Einheiten pro Sekunde
+// So kommt der Buchstabe zustande, zum Mitzählen:
+//   dein Strich (je länger, desto mehr Felder) + Überraschung vom Gerät = so viele Felder läuft das Rad weiter
+// Die Überraschung kommt aus dem Zufallsgenerator des Browsers, jede Zahl von 23 bis 66 ist gleich wahrscheinlich.
+// Das sind genau zwei volle Runden mit 22 Buchstaben. Darum ist am Ende jeder Buchstabe gleich wahrscheinlich, egal wie jemand malt.
 let sum='',ink=null;
+function below(n){const a=new Uint32Array(1),max=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n}
 function measure(pts){
-  let len=0,bend=0,net=0,last=null,a=pts[0];
+  let len=0,net=0,last=null,a=pts[0];
   for(const p of pts){const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<4)continue;len+=d;const w=Math.atan2(p.y-a.y,p.x-a.x)*180/Math.PI;
-    if(last!==null){const t=mod(w-last+180,360)-180;bend+=Math.abs(t);net+=t}last=w;a=p}
-  const sec=Math.max(.05,(pts.at(-1).t-pts[0].t)/1000),A=Math.round(len*2),B=Math.round(bend/3),C=Math.round(len/sec/4);
-  return{len,deg:A+B+C,dir:net<0?-1:1,text:`${T('len')} ${A} + ${T('bend')} ${B} + ${T('speed')} ${C} = ${A+B+C}°`};
+    if(last!==null)net+=mod(w-last+180,360)-180;last=w;a=p}
+  return{len,dir:net<0?-1:1,fields:Math.max(1,Math.round(len/30)),name:'stroke'};
 }
 const path=a=>$('ink').firstChild.setAttribute('d',a.length?'M'+a.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L'):'');
 function wrap(p){ // Strich als Spur um die Radmitte legen
@@ -366,12 +368,12 @@ function wrap(p){ // Strich als Spur um die Radmitte legen
 }
 function spin(m,pts){
   if(phase!=='ready'||S.v!=='play')return;
-  wake();phase='spin';sum=m.text;mark(-1);
+  const extra=N+1+below(2*N),total=m.fields+extra;
+  wake();phase='spin';sum=`${T(m.name)} ${m.fields} + ${T('surprise')} ${extra} = ${total} ${T('fields')}`;mark(-1);
   const from=rot;ink=null;
   if(pts){let s=0,a=pts[0];ink={from,dir:m.dir,len:m.len,pts:pts.map((p,i)=>{s+=Math.hypot(p.x-a.x,p.y-a.y);a=p;return{x:p.x,y:p.y,s,w:5*Math.sin(i*.9)}})};ink.len=s}
   view();
-  // auf den nächsten Buchstaben einrasten
-  const end=from+m.dir*m.deg,near=Math.round(end/ST)*ST,goal=near+Math.max(-ST*.28,Math.min(ST*.28,end-near)),d=goal-from;
+  const goal=(Math.round(from/ST)+m.dir*total)*ST,d=goal-from;
   const ms=calm.matches?1:Math.min(3600,1500+Math.abs(d)*.9);let s=0,last=top_();
   const step=t=>{s||=t;const p=Math.min(1,(t-s)/ms);rot=from+d*(1-(1-p)**3);turn();
     if(ink){const q=Math.min(1,(t-s)/Math.min(650,ms));wrap(q*q*(3-2*q));if(q>.4)$('ink').firstChild.setAttribute('class','on')}
@@ -388,7 +390,7 @@ const drop=e=>{if(!g||e.pointerId!==g.id)return;const p=g.p;g=null;$('mid').clas
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 // Ohne Zeichnen (Tastatur, Vorlesehilfe): Die Haltedauer der Taste bestimmt die Strecke
 let held=0;
-const hold=ms=>{const d=400+Math.round(ms*1.7);path([]);spin({deg:d,dir:1,text:`${T('key')} ${Math.round(ms)} ms = ${d}°`})};
+const hold=ms=>{path([]);spin({fields:1+Math.round(ms/40),dir:1,name:'key'})};
 $('mid').onclick=e=>{if(e.detail===0&&!held)hold(performance.now()%1000)};
 
 // ---------- Karten ----------

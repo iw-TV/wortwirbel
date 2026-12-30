@@ -63,6 +63,23 @@ for (const [width, height, locale, scheme] of [[360, 640, 'fr-FR', 'dark'], [393
     await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await context.setOffline(true); await page.reload();
     check(`${tag}: works offline`, await page.isVisible('#app h1')); 
   }
+  if (width === 1200) {
+    // Derselbe Strich, zehnmal: Die Rechnung stimmt, und es kommt nicht immer derselbe Buchstabe heraus
+    await page.click('#home'); await page.selectOption('#goal', '0'); await page.click('#start');
+    const L = [...'ABCDEFGHIKLMNOPRSTUVWZ'], top = () => page.evaluate(() => { const r = +document.querySelector('#ring').getAttribute('transform').match(/-?[\d.]+/)[0]; return ((Math.round(-r / (360 / 22)) % 22) + 22) % 22; });
+    const seen = new Set(), strokes = new Set(); let right = true;
+    for (let i = 0; i < 10; i++) {
+      const from = await top();
+      const line = page.waitForFunction(() => / = /.test(document.querySelector('#hint').textContent) && document.querySelector('#hint').textContent);
+      const [text] = await Promise.all([line.then(h => h.jsonValue()), scribble()]);
+      const [a, b, c] = text.match(/\d+/g).map(Number), letter = await page.textContent('#mid'), at = L.indexOf(letter);
+      strokes.add(a); seen.add(letter);
+      if (a + b !== c || ![(from + c) % 22, (((from - c) % 22) + 22) % 22].includes(at)) right = false;
+      await page.locator('#people button').first().click(); await page.waitForTimeout(60);
+    }
+    check(`${tag}: the sum leads to the letter`, right);
+    check(`${tag}: same scribble, different letters`, strokes.size === 1 && seen.size > 2, `${[...seen].join(' ')}, scribble ${[...strokes]}`);
+  }
   await context.close();
 }
 await browser.close(); server.close();
