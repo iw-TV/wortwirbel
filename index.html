@@ -504,13 +504,14 @@ function view(){
   const so=S.mode==='solo',open=phase==='open';mid();words();if(!ink&&!g)path([]);
   if(S.v==='start'){names();setup()}
   if(S.v==='play'){
-    face();$('people').hidden=$('acts').hidden=so;$('solo').hidden=!so;
+    $('people').hidden=$('acts').hidden=so;$('solo').hidden=!so;
     $('hint').textContent=open?T(so?'found':'who'):phase==='spin'?sum:T(so?'waits':'read');
     const P=$('people');P.className=(open?'on ':'')+(S.names.length>4?'three':'');
     if(P.children.length!==S.names.length)P.innerHTML=S.names.map(()=>'<button><span></span><b></b></button>').join('');
     S.names.forEach((n,i)=>{const b=P.children[i];b.disabled=!open;b.firstChild.textContent=n;b.lastChild.textContent=S.pts[i];b.setAttribute('aria-label',`${n}, ${cnt(S.pts[i])}`)});
     $('pass').disabled=$('have').disabled=!open;$('have').style.opacity=$('pass').style.opacity=open?1:.45;count();
     $('undo').disabled=!S.past.length||phase==='spin';$('swap').disabled=phase==='spin';$('undo').className='plain'+(S.past.length?'':' none');$('undo').innerHTML=svg('undo')+`<span>${T('undo')}</span>`;$('swap').innerHTML=svg(open?'again':'swap')+`<span>${T(open?'again':'other')}</span>`;
+    face(); // zuletzt: Erst jetzt steht fest, wie viel Platz die Karte hat
   }
   if(S.v==='end')end();
   save();

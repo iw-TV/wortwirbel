@@ -2,6 +2,16 @@
 
 All notable changes to Wortwirbel. Newest version first.
 
+## 1.2.1 (31 December 2026)
+
+### Fixed
+
+- On phones held sideways, the first card of a round could be a few pixels too tall for its space.
+
+### Changed
+
+- The game file contains the full licence texts of the font and the icons.
+
 ## 1.2.0 (30 December 2026)
 
 ### Added
