@@ -18,7 +18,7 @@ const failed = [];
 const check = (name, ok, info = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? '  ' + info : ''}`); if (!ok) failed.push(name); };
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
 
-for (const [width, height, locale, scheme] of [[360, 640, 'fr-FR', 'dark'], [393, 724, 'de-DE', 'light'], [1200, 800, 'en-US', 'light']]) {
+for (const [width, height, locale, scheme] of [[360, 640, 'fr-FR', 'dark'], [393, 724, 'de-DE', 'light'], [734, 343, 'de-DE', 'light'], [667, 331, 'fr-FR', 'dark'], [1200, 800, 'en-US', 'light']]) {
   const tag = `${width}x${height} ${locale}`;
   const context = await browser.newContext({ viewport: { width, height }, locale, colorScheme: scheme });
   const page = await context.newPage();
@@ -56,6 +56,9 @@ for (const [width, height, locale, scheme] of [[360, 640, 'fr-FR', 'dark'], [393
   await page.click('#info .done');
   await page.click('#topics'); await fits('topics'); await page.click('#sheet .done');
   await page.click('#start'); await fits('ready');
+  // Das Rad nutzt den Platz: quer fast die ganze Höhe, hochkant mindestens ein Drittel
+  const share = await page.evaluate(() => document.querySelector('#wheel').getBoundingClientRect().height / innerHeight);
+  check(`${tag}: large wheel, no scrolling`, share > (width > height && height < 500 ? .8 : .33) && await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `${Math.round(share * 100)} %`);
   for (let i = 0; i < 5; i++) { await scribble(); if (!i) await fits('letter'); await page.locator('#people button').first().click(); await page.waitForTimeout(100); }
   await page.waitForSelector('#end h2', { state: 'visible' }); await fits('end');
   check(`${tag}: five cards win`, (await page.textContent('#rank li b')) === '5');

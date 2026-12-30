@@ -2,6 +2,16 @@
 
 All notable changes to Wortwirbel. Newest version first.
 
+## 1.2.0 (30 December 2026)
+
+### Added
+
+- A layout of its own for phones held sideways: card and names on the left, the wheel in full height on the right, near the thumb.
+
+### Changed
+
+- The wheel is about a quarter larger on phones. "Undo" and "Other card" moved into the free corners next to it.
+
 ## 1.1.1 (30 December 2026)
 
 ### Fixed
